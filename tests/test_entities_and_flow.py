@@ -48,7 +48,9 @@ def _make_entry(
     unloads: list = []
     return SimpleNamespace(
         entry_id=entry_id,
+        domain=DOMAIN,
         title=title,
+        state=None,
         data={CONF_NAME: title, CONF_HOST: host, CONF_PORT: port},
         options=options or {},
         async_on_unload=lambda cb: unloads.append(cb),
@@ -61,6 +63,14 @@ def _make_hass(loop: asyncio.AbstractEventLoop | None = None) -> SimpleNamespace
     return SimpleNamespace(
         loop=loop,
         data={},
+        state=None,
+        is_running=True,
+        is_stopping=False,
+        bus=SimpleNamespace(
+            async_listen_once=lambda *args, **kwargs: (lambda: None),
+        ),
+        async_create_task=lambda coro, *args, **kwargs: asyncio.ensure_future(coro),
+        async_create_background_task=lambda coro, *args, **kwargs: asyncio.ensure_future(coro),
         config_entries=SimpleNamespace(
             async_entries=lambda domain=None: [],
         ),
@@ -73,7 +83,7 @@ def _mock_coordinator(
 ) -> FrameNavCoordinator:
     client = AsyncMock()
     client.async_get_status.return_value = status or _sample_status()
-    coord = FrameNavCoordinator(_make_hass(loop), client, "Frame", 30)
+    coord = FrameNavCoordinator(_make_hass(loop), client, "Frame", 30, _make_entry())
     coord.data = client.async_get_status.return_value
     return coord
 
@@ -225,13 +235,10 @@ def test_setup_and_unload_entry(monkeypatch: pytest.MonkeyPatch) -> None:
             unloaded.extend(platforms)
             return True
 
-        hass = SimpleNamespace(
-            loop=asyncio.get_running_loop(),
-            data={},
-            config_entries=SimpleNamespace(
-                async_forward_entry_setups=forward,
-                async_unload_platforms=unload,
-            ),
+        hass = _make_hass(asyncio.get_running_loop())
+        hass.config_entries = SimpleNamespace(
+            async_forward_entry_setups=forward,
+            async_unload_platforms=unload,
         )
         entry = _make_entry()
         assert await async_setup_entry(hass, entry) is True  # type: ignore[arg-type]

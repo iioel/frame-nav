@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import timedelta
 import logging
 
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -23,11 +24,13 @@ class FrameNavCoordinator(DataUpdateCoordinator[FrameNavStatus]):
         client: FrameNavClient,
         name: str,
         scan_interval: int,
+        config_entry: ConfigEntry,
     ) -> None:
         """Initialize coordinator."""
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=config_entry,
             name=f"{DOMAIN}_{name}",
             update_interval=timedelta(seconds=scan_interval),
         )

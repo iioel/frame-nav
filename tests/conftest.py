@@ -132,11 +132,20 @@ def _install_ha_stubs_if_missing() -> None:
         def __class_getitem__(cls, item):
             return cls
 
-        def __init__(self, hass, logger, *, name, update_interval: timedelta):
+        def __init__(
+            self,
+            hass,
+            logger,
+            *,
+            name,
+            update_interval: timedelta,
+            config_entry=None,
+        ):
             self.hass = hass
             self.logger = logger
             self.name = name
             self.update_interval = update_interval
+            self.config_entry = config_entry
             self.data = None
 
         async def async_config_entry_first_refresh(self):
