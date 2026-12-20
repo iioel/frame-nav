@@ -1,0 +1,21 @@
+# Android build & signing artifacts
+android/build/
+android/*.p12
+android/*.keystore
+android/*.jks
+*.apk
+*.ap_
+*.dex
+
+# Python / pytest
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.coverage
+htmlcov/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
