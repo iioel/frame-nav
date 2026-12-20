@@ -101,7 +101,12 @@ def _install_ha_stubs_if_missing() -> None:
         def async_show_form(self, *, step_id, data_schema):
             return {"type": "form", "step_id": step_id}
 
+    class ConfigEntryState:
+        SETUP_IN_PROGRESS = "setup_in_progress"
+        LOADED = "loaded"
+
     ce.ConfigEntry = ConfigEntry
+    ce.ConfigEntryState = ConfigEntryState
     ce.ConfigFlow = ConfigFlow
     ce.ConfigFlowResult = dict
     ce.OptionsFlow = OptionsFlow

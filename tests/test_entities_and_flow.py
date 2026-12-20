@@ -20,6 +20,7 @@ from custom_components.frame_nav.sensor import FrameNavScheduleSensor
 from custom_components.frame_nav.switch import FrameNavScheduleSwitch
 from custom_components.frame_nav.time import FrameNavScheduleTime
 from homeassistant.components.light import ATTR_BRIGHTNESS
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
@@ -50,13 +51,20 @@ def _make_entry(
         entry_id=entry_id,
         domain=DOMAIN,
         title=title,
-        state=None,
+        state=ConfigEntryState.SETUP_IN_PROGRESS,
         data={CONF_NAME: title, CONF_HOST: host, CONF_PORT: port},
         options=options or {},
         async_on_unload=lambda cb: unloads.append(cb),
         add_update_listener=lambda cb: cb,
         _unloads=unloads,
     )
+
+
+def _async_run_hass_job(job, *args, **kwargs):
+    res = job.target(*args)
+    if asyncio.iscoroutine(res):
+        return asyncio.ensure_future(res)
+    return None
 
 
 def _make_hass(loop: asyncio.AbstractEventLoop | None = None) -> SimpleNamespace:
@@ -69,6 +77,7 @@ def _make_hass(loop: asyncio.AbstractEventLoop | None = None) -> SimpleNamespace
         bus=SimpleNamespace(
             async_listen_once=lambda *args, **kwargs: (lambda: None),
         ),
+        async_run_hass_job=_async_run_hass_job,
         async_create_task=lambda coro, *args, **kwargs: asyncio.ensure_future(coro),
         async_create_background_task=lambda coro, *args, **kwargs: asyncio.ensure_future(coro),
         config_entries=SimpleNamespace(
