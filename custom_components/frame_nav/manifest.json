@@ -1,11 +1,12 @@
 {
   "domain": "frame_nav",
   "name": "Frame Nav",
-  "codeowners": ["@yoel"],
+  "codeowners": ["@iioel"],
   "config_flow": true,
-  "documentation": "https://github.com/yoel/frame-nav",
+  "documentation": "https://github.com/iioel/frame-nav",
+  "integration_type": "device",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/yoel/frame-nav/issues",
-  "requirements": ["aiohttp>=3.8.0"],
+  "issue_tracker": "https://github.com/iioel/frame-nav/issues",
+  "requirements": [],
   "version": "1.0.0"
 }

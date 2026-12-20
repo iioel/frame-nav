@@ -25,6 +25,8 @@ def test_manifest_json_hassfest_order() -> None:
     assert data["domain"] == "frame_nav"
     assert data["config_flow"] is True
     assert data["iot_class"] == "local_polling"
+    assert data["requirements"] == []
+    assert (COMP / "brand" / "icon.png").is_file()
 
 
 def test_strings_and_translations_match() -> None:
