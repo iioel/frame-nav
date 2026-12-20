@@ -1,0 +1,69 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Frame Nav",
+        "description": "Enter the IP address and port of your Android photo frame running Frame Nav.",
+        "data": {
+          "name": "Frame name",
+          "host": "Host / IP address",
+          "port": "HTTP API port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the Frame Nav HTTP API.",
+      "invalid_response": "Unexpected response from Frame Nav.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This frame is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Frame Nav Options",
+        "data": {
+          "scan_interval": "Polling interval (seconds)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "light": {
+      "display": {
+        "name": "Display"
+      }
+    },
+    "switch": {
+      "schedule": {
+        "name": "Daily sleep schedule"
+      }
+    },
+    "time": {
+      "sleep_time": {
+        "name": "Sleep time"
+      },
+      "wake_time": {
+        "name": "Wake time"
+      }
+    },
+    "button": {
+      "open_homehq": {
+        "name": "Open Home HQ"
+      },
+      "open_immich": {
+        "name": "Open ImmichFrame"
+      }
+    },
+    "sensor": {
+      "next_sleep": {
+        "name": "Next sleep"
+      },
+      "next_wake": {
+        "name": "Next wake"
+      }
+    }
+  }
+}
