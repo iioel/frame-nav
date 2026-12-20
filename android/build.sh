@@ -31,7 +31,7 @@ if [ -z "${VERSION_NAME:-}" ]; then
   if [ -f "../version.txt" ]; then
     VERSION_NAME="$(tr -d '[:space:]' < ../version.txt)"
   else
-    VERSION_NAME="0.0.0"
+    VERSION_NAME="0.1.0"
   fi
 fi
 
