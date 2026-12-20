@@ -27,7 +27,13 @@ BT="${BUILD_TOOLS:-$ANDROID_HOME/build-tools/34.0.0}"
 JAR="$ANDROID_HOME/platforms/android-34/android.jar"
 KS="${SIGNING_KEYSTORE:-$PWD/signing.p12}"
 VERSION_CODE="${VERSION_CODE:-1}"
-VERSION_NAME="${VERSION_NAME:-1.0.0}"
+if [ -z "${VERSION_NAME:-}" ]; then
+  if [ -f "../version.txt" ]; then
+    VERSION_NAME="$(tr -d '[:space:]' < ../version.txt)"
+  else
+    VERSION_NAME="0.0.0"
+  fi
+fi
 
 rm -rf build && mkdir -p build/gen build/classes build/dex
 "$BT/aapt2" compile --dir res -o build/res.zip
