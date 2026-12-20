@@ -2,17 +2,42 @@ name: Release
 
 on:
   push:
+    branches:
+      - main
     tags:
       - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: write
+  issues: write
+  pull-requests: write
 
 jobs:
-  release:
+  release-please:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: googleapis/release-please-action@v5
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  release-apk:
+    needs: [release-please]
+    if: >-
+      always() &&
+      (needs.release-please.outputs.release_created == 'true' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name || github.ref }}
 
       - uses: actions/setup-java@v6
         with:
@@ -32,13 +57,24 @@ jobs:
 
       - name: Build release APK
         env:
-          VERSION_NAME: ${{ github.ref_name }}
+          VERSION_NAME: ${{ needs.release-please.outputs.version || github.ref_name }}
           VERSION_CODE: ${{ github.run_number }}
         run: |
           VERSION_NAME="${VERSION_NAME#v}" bash android/build.sh
           shasum -a 256 android/build/frame-nav.apk > android/build/frame-nav.apk.sha256
 
-      - name: Create GitHub Release
+      - name: Upload APK assets to Release Please release
+        if: needs.release-please.outputs.release_created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ needs.release-please.outputs.tag_name }}" \
+            android/build/frame-nav.apk \
+            android/build/frame-nav.apk.sha256 \
+            --clobber
+
+      - name: Create GitHub Release (manual tag push)
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true

@@ -74,4 +74,4 @@ pytest -v
 ## CI / CD
 
 - **`.github/workflows/ci.yml`**: Runs Java unit tests, builds & verifies `frame-nav.apk` (uploaded as an artifact), runs `pytest` against Home Assistant, and validates the integration with `hassfest` and `hacs/action`.
-- **`.github/workflows/release.yml`**: On pushing a `v*` tag, builds `frame-nav.apk` and attaches it (plus its SHA-256) to a GitHub Release.
+- **`.github/workflows/release.yml`**: Uses `release-please` on `main` to calculate SemVer bumps from Conventional Commits (updating `version.txt`, `CHANGELOG.md`, and `custom_components/frame_nav/manifest.json`) and open Release PRs. Merging a Release PR (or pushing a `v*` tag manually) creates a GitHub Release with `frame-nav.apk` and `frame-nav.apk.sha256` attached.

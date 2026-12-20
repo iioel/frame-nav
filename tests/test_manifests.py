@@ -36,3 +36,20 @@ def test_strings_and_translations_match() -> None:
     assert strings == en
     assert set(strings["config"]["error"]) == {"cannot_connect", "invalid_response", "unknown"}
     assert "already_configured" in strings["config"]["abort"]
+
+
+def test_release_please_version_sync() -> None:
+    """Verify release-please config, manifest, version.txt, and HA manifest stay aligned."""
+    rp_config = json.loads((ROOT / "release-please-config.json").read_text(encoding="utf-8"))
+    rp_manifest = json.loads((ROOT / ".release-please-manifest.json").read_text(encoding="utf-8"))
+    ha_manifest = json.loads((COMP / "manifest.json").read_text(encoding="utf-8"))
+    version_txt = (ROOT / "version.txt").read_text(encoding="utf-8").strip()
+
+    assert rp_manifest["."] == ha_manifest["version"] == version_txt
+    pkg = rp_config["packages"]["."]
+    assert pkg["release-type"] == "simple"
+    assert {
+        "type": "json",
+        "path": "custom_components/frame_nav/manifest.json",
+        "jsonpath": "$.version",
+    } in pkg["extra-files"]
